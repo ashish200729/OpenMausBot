@@ -32,4 +32,12 @@ describe("the one line a sidebar or a notification shows", () => {
   it("keeps a list item whose text starts with a dash", () => {
     expect(plainPreviewText("- -5 degrees outside")).toBe("-5 degrees outside");
   });
+
+  it("keeps a backslash inside code as written, and an escaped backtick as a backtick", () => {
+    expect(plainPreviewText("Save it to `C:\\temp\\` then run")).toBe("Save it to C:\\temp\\ then run");
+    expect(plainPreviewText("The separator is `\\` on Windows")).toBe("The separator is \\ on Windows");
+    expect(plainPreviewText("\\`not code\\` stays")).toBe("`not code` stays");
+    expect(plainPreviewText("a \\\\ then `code`")).toBe("a \\ then code");
+    expect(plainPreviewText("```\nC:\\temp\\*\n```")).toBe("C:\\temp\\*");
+  });
 });

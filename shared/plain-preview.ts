@@ -1,18 +1,19 @@
 /** Markdown a person typed, as the one plain line a sidebar or an OS notification can show. */
 export function plainPreviewText(text: string): string {
-  const escaped: string[] = [];
-  let out = text.replace(/\r\n?/g, "\n").replace(/\\([\\`*_{}[\]()#+\-.!|>~])/g, (_match, char: string) => {
-    escaped.push(char);
-    return `\uE000${escaped.length - 1}\uE001`;
-  });
   const code: string[] = [];
   const park = (body: string) => {
-    code.push(body.replace(/\uE000(\d+)\uE001/g, (_match, index: string) => `\\${escaped[Number(index)] ?? ""}`));
+    code.push(body);
     return `\uE002${code.length - 1}\uE003`;
   };
   // (a closing fence is the same character, at least as long as the opening)
-  out = out.replace(/^[ \t]*((`|~)\2{2,})[^\n]*(?:\n([\s\S]*?))?(?:\n[ \t]*\1\2*[ \t]*(?=\n|$(?![\s\S]))|$(?![\s\S]))/gm, (_block, _fence: string, _char: string, body: string | undefined) => `\n${park(body ?? "")}\n`);
-  out = out.replace(/(`+)([^`]*?)\1/g, (_span, _ticks: string, body: string) => park(body));
+  let out = text.replace(/\r\n?/g, "\n").replace(/^[ \t]*((`|~)\2{2,})[^\n]*(?:\n([\s\S]*?))?(?:\n[ \t]*\1\2*[ \t]*(?=\n|$(?![\s\S]))|$(?![\s\S]))/gm, (_block, _fence: string, _char: string, body: string | undefined) => `\n${park(body ?? "")}\n`);
+  // CommonMark: a backslash escapes nothing inside a code span, and an escaped backtick opens none.
+  const escaped: string[] = [];
+  out = out.replace(/\\([\\`*_{}[\]()#+\-.!|>~])|(`+)([^`]*?)\2/g, (_match, char: string | undefined, _ticks: string, body: string) => {
+    if (char === undefined) return park(body);
+    escaped.push(char);
+    return `\uE000${escaped.length - 1}\uE001`;
+  });
   out = out.replace(/!\[([^\]]*)\]\((?:[^()]|\([^)]*\))*\)/g, "$1");
   out = out.replace(/!\[([^\]]*)\]\[[^\]]*\]/g, "$1");
   out = out.replace(/\[([^\]]+)\]\((?:[^()]|\([^)]*\))*\)/g, "$1");
