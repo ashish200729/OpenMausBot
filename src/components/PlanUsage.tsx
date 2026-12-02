@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { Card, SIMPLE_CARD, SettingsEmptyRow, SettingsGroup, SettingsLook, SettingsRows } from "./SettingsPrimitives";
 import { UsageSummaryCard } from "./CloudUsageMeter";
 import { formatPlanSpend, type PlanSpend } from "@/lib/plan-spend";
+import { wholePercentUsed } from "../../shared/limit-reset";
 
 interface PlanWindow {
   available: boolean;
@@ -121,8 +122,8 @@ function WindowRow({
   const when = window.available ? formatResetDistance(window.resetsAt, now) : null;
   const used = window.usedPercent ?? 0;
   const headline = usedHeadline
-    ? window.usedPercent == null ? null : t("planUsage.used", { used: Math.round(window.usedPercent) })
-    : window.remainingPercent == null ? null : t("planUsage.left", { remaining: Math.round(window.remainingPercent) });
+    ? window.usedPercent == null ? null : t("planUsage.used", { used: wholePercentUsed(window.usedPercent) })
+    : window.remainingPercent == null ? null : t("planUsage.left", { remaining: 100 - wholePercentUsed(100 - window.remainingPercent) });
   return (
     <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
       <div className="text-[12px] text-ink-secondary">{label}</div>

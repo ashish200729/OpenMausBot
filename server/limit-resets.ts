@@ -3,7 +3,7 @@
 // straight to another AI while one is held. The holds are saved: a restart or a sleep the Cloud was stopped for keeps them.
 import { readFileSync } from "node:fs";
 
-import { NEAR_LIMIT_PERCENT, type EngineLimit, type EngineLimitsReport, type LimitWindowName } from "../shared/limit-reset.ts";
+import { NEAR_LIMIT_PERCENT, wholePercentUsed, type EngineLimit, type EngineLimitsReport, type LimitWindowName } from "../shared/limit-reset.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { LIMIT_IDLE_POLL_MS, LIMIT_POLL_MS, limitReadDue } from "./limit-poll.ts";
 import { codexHasCreditRoom } from "./codex-credits.ts";
@@ -79,7 +79,7 @@ export function nearLimitNote(limit: EngineLimit | undefined, name: string, time
     try { resets = `; it resets ${new Date(limit.resetsAt).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone })} (${timeZone})`; }
     catch { resets = `; it resets ${new Date(limit.resetsAt).toISOString()}`; }
   }
-  return ` ${name}'s ${limit.window === "weekly" ? "weekly" : "usage"} limit is ${Math.round(limit.usedPercent)}% used${resets}.`;
+  return ` ${name}'s ${limit.window === "weekly" ? "weekly" : "usage"} limit is ${wholePercentUsed(limit.usedPercent)}% used${resets}.`;
 }
 
 export interface LimitClockOptions {

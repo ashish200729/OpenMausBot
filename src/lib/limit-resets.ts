@@ -2,7 +2,7 @@
 // and the automations due before a reset. One shared poll of /api/limit-resets feeds every place that shows them.
 import { useEffect, useState } from "react";
 
-import { AFTER_RESET_MS, NEAR_LIMIT_PERCENT, nearLimit, type EngineLimit, type EngineLimitsReport, type LimitResetSchedule, type LimitWindowName } from "../../shared/limit-reset";
+import { AFTER_RESET_MS, NEAR_LIMIT_PERCENT, nearLimit, wholePercentUsed, type EngineLimit, type EngineLimitsReport, type LimitResetSchedule, type LimitWindowName } from "../../shared/limit-reset";
 import { intlLocale, t } from "@/lib/i18n";
 import type { Routine } from "@/lib/routines";
 import { unlessRefused } from "@/lib/admin-scope";
@@ -96,7 +96,7 @@ export function resetTime(at: number, now = Date.now()): string {
 /** "Claude: 92% used · resets 3:40 PM", or "Claude: at its limit · resets 3:40 PM"; a screen reader's copy joins with a comma. */
 export function limitLine(limit: EngineLimit, now = Date.now(), separator = " · "): string {
   const engine = limit.meter ? t("limits.meterName", { engine: limit.name, meter: limit.meter }) : limit.name;
-  const used = limit.blocked ? t("limits.atLimit", { engine }) : t("limits.used", { engine, percent: Math.round(limit.usedPercent ?? 0) });
+  const used = limit.blocked ? t("limits.atLimit", { engine }) : t("limits.used", { engine, percent: wholePercentUsed(limit.usedPercent ?? 0) });
   return limit.resetsAt !== null && limit.resetsAt > now ? `${used}${separator}${t("limits.resets", { time: resetTime(limit.resetsAt, now) })}` : used;
 }
 
@@ -145,7 +145,7 @@ export function usageRows(limit: EngineLimit): UsageRow[] {
   return windows.map((entry) => {
     const refused = limit.blocked && entry.window === deciding;
     const tone = refused ? "out" : usageTone({ usedPercent: entry.usedPercent, blocked: false });
-    return { window: entry.window, left: tone === "out" ? 0 : Math.max(0, 100 - Math.round(entry.usedPercent)), resetsAt: refused ? limit.resetsAt : entry.resetsAt, tone };
+    return { window: entry.window, left: tone === "out" ? 0 : Math.max(0, 100 - wholePercentUsed(entry.usedPercent)), resetsAt: refused ? limit.resetsAt : entry.resetsAt, tone };
   });
 }
 
