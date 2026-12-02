@@ -289,6 +289,24 @@ describe("export-transcript", () => {
     expect(filename).not.toMatch(/[\\/]/);
   });
 
+  it("keeps the letters of a name in any script", () => {
+    const date = new Date(2026, 8, 8);
+    expect(slugifyTranscriptFilename("Ana Lúcia", date)).toBe("ana-lúcia-transcript-2026-09-08.md");
+    expect(slugifyTranscriptFilename("アシスタント", date)).toBe("アシスタント-transcript-2026-09-08.md");
+    expect(slugifyTranscriptFilename("مساعد البحث", date)).toBe("مساعد-البحث-transcript-2026-09-08.md");
+    expect(slugifyTranscriptFilename("सहायक बॉट", date)).toBe("सहायक-बॉट-transcript-2026-09-08.md");
+    expect(slugifyTranscriptFilename("Ana Lu\u0301cia", date)).toBe("ana-lúcia-transcript-2026-09-08.md");
+  });
+
+  it("fits a long name in any script within a file system's 255-byte limit", () => {
+    for (const letter of ["A", "é", "日", "\u{20000}"]) {
+      const filename = slugifyTranscriptFilename(letter.repeat(1_000));
+      expect(new TextEncoder().encode(filename).length, letter).toBeLessThanOrEqual(255);
+      expect(filename.isWellFormed(), letter).toBe(true);
+    }
+    expect(slugifyTranscriptFilename("A".repeat(1_000), new Date(2026, 8, 8))).toBe(`${"a".repeat(120)}-transcript-2026-09-08.md`);
+  });
+
   it("reports clipboard success, absence, and denied permission without requests", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText } });

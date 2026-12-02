@@ -133,14 +133,26 @@ export function formatTranscriptMarkdown(options: ExportTranscriptOptions): stri
   return lines.join("\n");
 }
 
+const FILENAME_BASE_BYTES = 120;
+
+function withinUtf8Bytes(text: string, bytes: number): string {
+  let kept = "", size = 0;
+  for (const char of text) {
+    const point = char.codePointAt(0)!;
+    size += point < 0x80 ? 1 : point < 0x800 ? 2 : point < 0x10000 ? 3 : 4;
+    if (size > bytes) break;
+    kept += char;
+  }
+  return kept;
+}
+
 export function slugifyTranscriptFilename(title: string, date = new Date()): string {
-  const base =
-    title
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .slice(0, 120)
-      .replace(/^-|-$/g, "") || "conversation";
+  const slug = title
+    .trim()
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-");
+  const base = withinUtf8Bytes(slug, FILENAME_BASE_BYTES).replace(/^-|-$/g, "") || "conversation";
 
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
