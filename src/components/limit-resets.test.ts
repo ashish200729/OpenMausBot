@@ -180,6 +180,14 @@ describe("the bars", () => {
     expect(limits.usageRows({ ...claude(0), usedPercent: null })).toEqual([]);
   });
 
+  it("keep a window under its limit off 0% left and 100% used", () => {
+    expect(limits.usageRows(claude(99.6))).toEqual([{ window: "5-hour", left: 1, resetsAt: RESET, tone: "near" }]);
+    expect(limits.limitLine(claude(99.6), NOW)).toBe("Claude: 99% used · resets 3:40 PM");
+    expect(limits.usageRows(claude(100))).toEqual([{ window: "5-hour", left: 0, resetsAt: RESET, tone: "out" }]);
+    expect(limits.limitLine(claude(100), NOW)).toBe("Claude: 100% used · resets 3:40 PM");
+    expect(limits.usageRows(claude(91.6))).toEqual([{ window: "5-hour", left: 8, resetsAt: RESET, tone: "near" }]);
+  });
+
   it("put a blocked engine's deciding window at its limit until the engine's own reset", () => {
     const refused = windows(70, 20, { blocked: true, usedPercent: 100, resetsAt: RESET + HOUR });
     expect(limits.usageRows(refused)).toEqual([

@@ -30,6 +30,23 @@ describe("Plan usage presentation", () => {
     expect(html).toContain('aria-valuenow="70"');
   });
 
+  it("keeps a window under its limit off 0% left and 100% used", () => {
+    fixture.report = {
+      fetchedAt: "2026-10-02T09:00:00Z",
+      providers: [{
+        id: "fixture", name: "Fixture provider", driver: "codex", plan: "Pro", ok: true, error: null,
+        fiveHour: { available: true, remainingPercent: 0.4, usedPercent: 99.6, resetsAt: null },
+        weekly: { available: true, remainingPercent: 0, usedPercent: 100, resetsAt: null }, extra: [],
+        models: [{ name: "Gemini", windows: [{ label: "Weekly", remainingPercent: 0.3, usedPercent: 99.7, resetsAt: null }] }],
+      }],
+    };
+    const html = renderToStaticMarkup(createElement(PlanUsage));
+    expect(html).toContain(">1% left<");
+    expect(html).toContain(">0% left<");
+    expect(html).toContain(">99% used<");
+    expect(html).not.toContain("100% used");
+  });
+
   it("shows a monthly budget's amounts beside how much of it is used", () => {
     fixture.report = {
       fetchedAt: "2026-10-02T09:00:00Z",

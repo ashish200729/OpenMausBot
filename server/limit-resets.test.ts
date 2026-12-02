@@ -382,6 +382,12 @@ describe("nearLimitNote", () => {
     expect(nearLimitNote({ ...limit, usedPercent: 89 }, "Claude", "UTC")).toBe("");
     expect(nearLimitNote(undefined, "Claude", "UTC")).toBe("");
   });
+
+  it("says 100% used only once the window is full", () => {
+    const limit = engineLimitFromUsage(claude([92, Date.UTC(2026, 9, 19, 15, 40)], [10, NOW + 90 * HOUR]))!;
+    expect(nearLimitNote({ ...limit, usedPercent: 99.6 }, "Claude", "UTC")).toBe(" Claude's usage limit is 99% used; it resets Mon 3:40 PM (UTC).");
+    expect(nearLimitNote({ ...limit, usedPercent: 100 }, "Claude", "UTC")).toBe(" Claude's usage limit is 100% used; it resets Mon 3:40 PM (UTC).");
+  });
 });
 
 describe("LimitResetClock and the turns that follow a refusal", () => {

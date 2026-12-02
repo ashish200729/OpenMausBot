@@ -76,6 +76,9 @@ export function runsOnce(schedule: { type: string; repeat?: unknown }): boolean 
   return schedule.type === "once" || (schedule.type === "limit_reset" && schedule.repeat !== "every_reset");
 }
 
+export const wholePercentUsed = (usedPercent: number): number =>
+  usedPercent < 100 ? Math.min(99, Math.round(usedPercent)) : Math.round(usedPercent);
+
 export function nearLimit(limit: Pick<EngineLimit, "usedPercent" | "blocked">): boolean {
   return limit.blocked || (limit.usedPercent ?? 0) >= NEAR_LIMIT_PERCENT;
 }
