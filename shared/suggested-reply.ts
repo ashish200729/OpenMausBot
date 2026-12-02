@@ -63,14 +63,21 @@ export function lastExchange(rows: readonly SuggestionRow[]): LastExchange | nul
   return { ask: ask.text.trim().slice(0, ASK_MAX), askId: ask.id, reply: text.length > REPLY_MAX ? `…${text.slice(-REPLY_MAX)}` : text, replyId: reply.id };
 }
 
+const QUOTE = /["'“”‘’«»「」『』]/;
+const APOSTROPHE = /(?<=\p{L})['’](?=\p{L})/gu;
+
+function unquoted(text: string): string {
+  const inner = text.replace(/^["'“”‘’«»「『]+|["'“”‘’«»」』]+$/g, "");
+  return QUOTE.test(inner.replace(APOSTROPHE, "")) ? text : inner;
+}
+
 /** The model's answer as one short line, or null when it gave none that fits. */
 export function cleanSuggestion(raw: string | null | undefined): string | null {
   const line = (raw ?? "").split("\n").map((one) => one.trim()).find(Boolean);
   if (!line) return null;
-  const text = line
+  const text = unquoted(line
     .replace(/^(?:[-*•>]\s*|\d+[.)]\s*)/, "")
-    .replace(/^(?:suggestion|reply|next)\s*:\s*/i, "")
-    .replace(/^["'“”‘’«»「『]+|["'“”‘’«»」』]+$/g, "")
+    .replace(/^(?:suggestion|reply|next)\s*:\s*/i, ""))
     .replace(/\s+/g, " ")
     .trim();
   if (!text || /^none\.?$/i.test(text)) return null;

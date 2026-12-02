@@ -49,9 +49,23 @@ describe("cleanSuggestion", () => {
     expect(cleanSuggestion("- Make it shorter")).toBe("Make it shorter");
   });
 
+  it("unwraps a quoted line and keeps the quotes around a word inside it", () => {
+    expect(cleanSuggestion("Rename it to \"Draft\"")).toBe("Rename it to \"Draft\"");
+    expect(cleanSuggestion("\"Draft\" is a better title")).toBe("\"Draft\" is a better title");
+    expect(cleanSuggestion("Call it ‘Q3 plan’")).toBe("Call it ‘Q3 plan’");
+    expect(cleanSuggestion("\"Draft\" or \"Final\"")).toBe("\"Draft\" or \"Final\"");
+    expect(cleanSuggestion("“Send the Q3 plan”")).toBe("Send the Q3 plan");
+    expect(cleanSuggestion("'Don't send it yet'")).toBe("Don't send it yet");
+    expect(cleanSuggestion("「次へ進む」")).toBe("次へ進む");
+    expect(cleanSuggestion("- \"Make it shorter\"")).toBe("Make it shorter");
+    expect(cleanSuggestion("\"Send it to Priya")).toBe("Send it to Priya");
+  });
+
   it("drops NONE, empty and long answers", () => {
     expect(cleanSuggestion("NONE")).toBeNull();
     expect(cleanSuggestion("  \n ")).toBeNull();
+    expect(cleanSuggestion("\"\"")).toBeNull();
+    expect(cleanSuggestion("“”")).toBeNull();
     expect(cleanSuggestion(null)).toBeNull();
     expect(cleanSuggestion("word ".repeat(20))).toBeNull();
   });
