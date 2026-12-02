@@ -25,6 +25,16 @@ describe("resolveAddressBarInput", () => {
     expect(resolveAddressBarInput("note: buy milk")).toBe("https://duckduckgo.com/?q=note%3A%20buy%20milk");
   });
 
+  it("searches for a time or a number instead of reading it as a short IPv4 address", () => {
+    expect(resolveAddressBarInput("10:30")).toBe("https://duckduckgo.com/?q=10%3A30");
+    expect(resolveAddressBarInput("9:45")).toBe("https://duckduckgo.com/?q=9%3A45");
+    expect(resolveAddressBarInput("3.14")).toBe("https://duckduckgo.com/?q=3.14");
+    expect(resolveAddressBarInput("1.5")).toBe("https://duckduckgo.com/?q=1.5");
+    expect(resolveAddressBarInput("2024")).toBe("https://duckduckgo.com/?q=2024");
+    expect(resolveAddressBarInput("10.0.0.1")).toBe("https://10.0.0.1/");
+    expect(resolveAddressBarInput("10.0.0.1:8080/admin")).toBe("https://10.0.0.1:8080/admin");
+  });
+
   it("opens nothing for empty input or a scheme the panel does not open", () => {
     for (const input of ["", "   ", "ftp://example.com", "mailto:alice@example.com", "data:text/plain,hello", "javascript:alert(1)", "ftp:21", "tel:5551234"]) {
       expect(resolveAddressBarInput(input)).toBeNull();

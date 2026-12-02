@@ -36,7 +36,8 @@ export function resolveAddressBarInput(input: string): string | null {
     const authority = (text.split(/[/?#]/, 1)[0] ?? "").replace(/^[^@]*@/, "");
     const host = authority.replace(/:\d+$/, "");
     const hasPort = host.length < authority.length;
-    if (hasPort || ADDRESS_HOST.test(host) || /^[^.]+(?:\.[^.]+)+\.?$/.test(host)) {
+    const numberNotAddress = /^[\d.]+$/.test(host) && !ADDRESS_HOST.test(host);
+    if (!numberNotAddress && (hasPort || ADDRESS_HOST.test(host) || /^[^.]+(?:\.[^.]+)+\.?$/.test(host))) {
       const url = webUrl(text);
       if (url) return url;
     }
