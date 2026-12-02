@@ -16,7 +16,9 @@ export function replySnippet(text: string, limit = 160): string {
     .replace(/\s+/g, " ")
     .trim();
   if (clean.length <= limit) return clean;
-  return `${clean.slice(0, Math.max(0, limit - 1)).trimEnd()}…`;
+  let end = Math.max(0, limit - 1);
+  if (end > 0 && /[\ud800-\udbff]/.test(clean[end - 1]!)) end -= 1;
+  return `${clean.slice(0, end).trimEnd()}…`;
 }
 export function replyAuthor(message: Message, fallback?: string): string {
   if (message.role === "user") return peerLine(message)?.name ?? t("chat.you");

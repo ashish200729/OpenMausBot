@@ -20,6 +20,13 @@ describe("reply display", () => {
     expect(replySnippet("123456", 5)).toBe("1234…");
   });
 
+  it("never cuts an emoji in half at the limit", () => {
+    const snippet = replySnippet(`${"a".repeat(158)}\u{1F600} tail`);
+    expect(snippet).toBe(`${"a".repeat(158)}…`);
+    expect(snippet.isWellFormed()).toBe(true);
+    expect(replySnippet(`${"a".repeat(157)}\u{1F600} tail`)).toBe(`${"a".repeat(157)}\u{1F600}…`);
+  });
+
   it("uses readable citation content without leaking metadata", () => {
     const citation = citationAttachment(
       { ownerType: "bot", ownerId: "b1", threadId: "t1", messageId: "m1" },
